@@ -1,0 +1,8 @@
+name: vanilla
+display_name: Vanilla JavaScript
+category: frontend
+language: javascript
+framework: none
+architecture: component
+description: Plain HTML/CSS/JavaScript project without a framework or build step.
+requires: []

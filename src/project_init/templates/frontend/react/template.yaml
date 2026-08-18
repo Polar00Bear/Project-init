@@ -1,0 +1,10 @@
+name: react
+display_name: React (Vite)
+category: frontend
+language: javascript
+framework: react
+architecture: component
+description: React single-page application scaffolded with Vite (components, pages, services, hooks, layouts).
+requires: [node, npm]
+env_file: .env.example
+install: [[npm, install]]

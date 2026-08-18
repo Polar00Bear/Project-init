@@ -1,0 +1,10 @@
+name: fastapi-layered
+display_name: FastAPI Layered
+category: backend
+language: python
+framework: fastapi
+architecture: layered
+description: Python FastAPI service organized in layers (api, services, repositories, models, schemas, core).
+requires: [python, pip]
+env_file: .env.example
+install: [[python, -m, pip, install, -r, requirements.txt]]

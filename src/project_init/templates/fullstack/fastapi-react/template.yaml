@@ -1,0 +1,11 @@
+name: fastapi-react
+display_name: FastAPI + React
+category: fullstack
+language: python
+framework: fastapi + react
+architecture: client-server
+description: "Fullstack application: FastAPI layered backend and React (Vite) frontend."
+requires: [python, pip, node, npm]
+components: [fastapi-layered, react]
+env_file: .env.example
+install: []

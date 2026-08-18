@@ -1,0 +1,11 @@
+name: express-react
+display_name: Express + React
+category: fullstack
+language: javascript
+framework: express + react
+architecture: client-server
+description: "Fullstack application: Express MVC API backend and React (Vite) frontend."
+requires: [node, npm]
+components: [express-mvc, react]
+env_file: .env.example
+install: []

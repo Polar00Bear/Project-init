@@ -1,0 +1,10 @@
+name: express-mvc
+display_name: Express MVC
+category: backend
+language: javascript
+framework: express
+architecture: mvc
+description: Node.js Express API following an MVC layout (controllers, services, routes, middlewares).
+requires: [node, npm]
+env_file: .env.example
+install: [[npm, install]]

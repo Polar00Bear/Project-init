@@ -1,0 +1,10 @@
+name: springboot-layered
+display_name: Spring Boot Layered
+category: backend
+language: java
+framework: spring-boot
+architecture: layered
+description: Java 17 Spring Boot REST API (Maven) with controller, service, repository, model and config layers.
+requires: [java, mvn]
+env_file: .env.example
+install: [[mvn, -q, dependency:resolve]]
