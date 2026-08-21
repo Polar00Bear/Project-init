@@ -1,0 +1,183 @@
+name: Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-templates:
+    name: Integration (${{ matrix.template }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [express-mvc, react, vanilla, express-react]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install project-init
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      - name: Generate ${{ matrix.template }}
+        run: |
+          mkdir -p work
+          project-init -t ${{ matrix.template }} -n demo-app -d work --no-git
+
+      - name: Verify express-mvc
+        if: matrix.template == 'express-mvc'
+        run: |
+          cd work/demo-app
+          npm install
+          npm test
+
+      - name: Verify react
+        if: matrix.template == 'react'
+        run: |
+          cd work/demo-app
+          npm install
+          npm run build
+
+      - name: Verify vanilla structure
+        if: matrix.template == 'vanilla'
+        run: |
+          test -f work/demo-app/index.html
+          test -d work/demo-app/src
+          test -f work/demo-app/.gitignore
+
+      - name: Verify express-react backend
+        if: matrix.template == 'express-react'
+        run: |
+          cd work/demo-app/backend
+          npm install
+          npm test
+
+      - name: Verify express-react frontend
+        if: matrix.template == 'express-react'
+        run: |
+          cd work/demo-app/frontend
+          npm install
+          npm run build
+
+  python-template:
+    name: Integration (fastapi-layered)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install project-init
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      - name: Generate fastapi-layered
+        run: |
+          mkdir -p work
+          project-init -t fastapi-layered -n demo-api -d work --no-git
+
+      - name: Install generated dependencies in venv
+        run: |
+          cd work/demo-api
+          python -m venv .venv
+          .venv/bin/pip install --quiet -r requirements-dev.txt
+
+      - name: Run generated tests
+        run: |
+          cd work/demo-api
+          .venv/bin/python -m pytest -q
+
+  java-template:
+    name: Integration (springboot-layered)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Install project-init
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      - name: Generate springboot-layered
+        run: |
+          mkdir -p work
+          project-init -t springboot-layered -n demo-service -d work --no-git
+
+      - name: Resolve and compile generated project
+        run: |
+          cd work/demo-service
+          mvn -q dependency:resolve
+          mvn -q compile
+
+  mixed-fullstack:
+    name: Integration (fastapi-react)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install project-init
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      - name: Generate fastapi-react
+        run: |
+          mkdir -p work
+          project-init -t fastapi-react -n demo-web -d work --no-git
+
+      - name: Verify backend
+        run: |
+          cd work/demo-web/backend
+          python -m venv .venv
+          .venv/bin/pip install --quiet -r requirements-dev.txt
+          .venv/bin/python -m pytest -q
+
+      - name: Verify frontend build
+        run: |
+          cd work/demo-web/frontend
+          npm install
+          npm run build
