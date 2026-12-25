@@ -126,8 +126,9 @@ def _build_non_interactive_config(
     )
 
 
-def _generate(config: ProjectConfig, force: bool, verbose: bool) -> None:
-    registry = Registry(get_templates_dir(None))
+def _generate(
+    config: ProjectConfig, registry: Registry, force: bool, verbose: bool
+) -> None:
     runner = CommandRunner(verbose=verbose)
     generator = Generator(registry, runner=runner, verbose=verbose)
 
@@ -249,7 +250,7 @@ def main(
                     raise typer.Exit(code=1)
             config = run_interactive(registry, default_destination=destination)
 
-        _generate(config, force=force, verbose=verbose)
+        _generate(config, registry, force=force, verbose=verbose)
     except KeyboardInterrupt:
         console.print("\n[yellow]Aborted.[/yellow]")
         raise typer.Exit(code=130)

@@ -140,6 +140,32 @@ def test_custom_templates_dir(tmp_path: Path) -> None:
     assert (tmp_path / "custom-app" / "f.txt").read_text() == "hello custom-app"
 
 
+def test_custom_fullstack_templates_dir(tmp_path: Path) -> None:
+    from tests.conftest import write_template
+
+    custom = tmp_path / "custom"
+    write_template(custom, "my-api")
+    (custom / "backend" / "my-api" / "api.txt").write_text("{{ project_name }}")
+    write_template(custom, "my-web", category="frontend")
+    (custom / "frontend" / "my-web" / "web.txt").write_text("{{ project_name }}")
+    write_template(
+        custom, "my-stack", category="fullstack", components=["my-api", "my-web"]
+    )
+
+    result = runner.invoke(
+        app,
+        [
+            "--templates-dir", str(custom),
+            "--template", "my-stack",
+            "--name", "custom-full",
+            "--destination", str(tmp_path),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert (tmp_path / "custom-full" / "backend" / "api.txt").read_text() == "custom-full"
+    assert (tmp_path / "custom-full" / "frontend" / "web.txt").read_text() == "custom-full"
+
+
 def test_package_templates_are_found() -> None:
     templates_dir = get_templates_dir()
     assert (templates_dir / "backend" / "express-mvc" / "template.yaml").is_file()
