@@ -11,7 +11,6 @@ a command line flag, so the tool is scriptable:
 
 from __future__ import annotations
 
-import io
 import traceback
 from pathlib import Path
 
@@ -90,16 +89,15 @@ def _show_list(registry: Registry) -> None:
             template.framework,
             template.architecture or "—",
         )
-    # --list must be deterministic and scriptable: render the table with a
-    # fixed width so names are never truncated by the terminal size.
-    buffer = io.StringIO()
-    Console(file=buffer, width=120, force_terminal=True).print(table)
-    console.print(buffer.getvalue(), markup=False, end="")
+    # --list must be deterministic and scriptable: render with a fixed width
+    # so long template names are never wrapped by a narrow terminal.
+    list_console = Console(width=120)
+    list_console.print(table)
     invalid = registry.invalid()
     if invalid:
-        console.print("\n[bold yellow]Ignored directories:[/bold yellow]")
+        list_console.print("\n[bold yellow]Ignored directories:[/bold yellow]")
         for name, reason in invalid:
-            console.print(f"  [yellow]• {name}:[/yellow] {reason}")
+            list_console.print(f"  [yellow]• {name}:[/yellow] {reason}")
 
 
 def _build_non_interactive_config(
