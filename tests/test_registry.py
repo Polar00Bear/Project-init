@@ -100,6 +100,30 @@ class TestInvalidMetadata:
         with pytest.raises(TemplateMetadataError):
             Registry(tmp_path).get("broken")
 
+    @pytest.mark.parametrize(
+        "field,value",
+        [
+            ("requires", "npm"),
+            ("components", "api"),
+            ("no_render", "*.min.js"),
+            ("install", ["npm", "install"]),
+            ("install", ["npm install"]),
+            ("requires", [123]),
+        ],
+    )
+    def test_malformed_sequence_metadata_rejected(
+        self, tmp_path: Path, field: str, value: object
+    ) -> None:
+        write_template(tmp_path, "broken", **{field: value})
+        registry = Registry(tmp_path)
+        assert registry.list() == []
+        invalid = registry.invalid()
+        assert len(invalid) == 1
+        assert invalid[0][0] == "broken"
+        assert field in invalid[0][1]
+        with pytest.raises(TemplateMetadataError, match=field):
+            registry.get("broken")
+
 
 class TestComponents:
     def test_components_of_resolves_sub_templates(self, tmp_path: Path) -> None:

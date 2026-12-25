@@ -139,9 +139,14 @@ class Registry:
                 f"template.yaml in {directory} must contain a mapping"
             )
         try:
+            raw_install = raw.get("install", ())
+            if not isinstance(raw_install, (list, tuple)):
+                raise TemplateMetadataError(
+                    f"field 'install' in {metadata_file} must be a sequence of commands"
+                )
             install_commands = tuple(
-                tuple(str(part) for part in command)
-                for command in raw.get("install", ())
+                _string_list(command, "install", metadata_file)
+                for command in raw_install
             )
             return Template(
                 name=str(raw["name"]),
@@ -151,9 +156,11 @@ class Registry:
                 framework=str(raw.get("framework", "")),
                 architecture=str(raw.get("architecture", "")),
                 description=str(raw.get("description", "")),
-                requires=tuple(str(x) for x in raw.get("requires", ())),
-                components=tuple(str(x) for x in raw.get("components", ())),
-                no_render=tuple(str(x) for x in raw.get("no_render", ())),
+                requires=_string_list(raw.get("requires", ()), "requires", metadata_file),
+                components=_string_list(
+                    raw.get("components", ()), "components", metadata_file
+                ),
+                no_render=_string_list(raw.get("no_render", ()), "no_render", metadata_file),
                 env_file=str(raw.get("env_file", "")),
                 install_commands=install_commands,
                 source_dir=directory,
@@ -166,3 +173,13 @@ class Registry:
     def components_of(self, template: Template) -> Iterable[Template]:
         """Resolve the sub-templates of a fullstack template."""
         return (self.get(name) for name in template.components)
+
+
+def _string_list(value: object, field: str, metadata_file: Path) -> tuple[str, ...]:
+    if not isinstance(value, (list, tuple)) or not all(
+        isinstance(item, str) for item in value
+    ):
+        raise TemplateMetadataError(
+            f"field {field!r} in {metadata_file} must be a sequence of strings"
+        )
+    return tuple(value)
