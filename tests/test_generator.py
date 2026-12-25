@@ -73,6 +73,17 @@ class TestBasicGeneration:
         with pytest.raises(ValidationError):
             generator(templates_dir).generate(config)
 
+    def test_failed_render_removes_partial_target(
+        self, templates_dir: Path, tmp_path: Path
+    ) -> None:
+        (templates_dir / "backend" / "demo-api" / "bad.txt").write_text(
+            "{{ does_not_exist }}"
+        )
+        config = make_config(templates_dir, dest_dir(tmp_path))
+        with pytest.raises(GenerationError, match="does_not_exist"):
+            generator(templates_dir).generate(config)
+        assert not config.destination.joinpath(config.name).exists()
+
 
 class TestConflicts:
     def test_refuses_to_overwrite(self, templates_dir: Path, tmp_path: Path) -> None:

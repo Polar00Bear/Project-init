@@ -138,7 +138,14 @@ class Generator:
             if config.options.install_deps:
                 self._install_dependencies(config, target, steps)
 
-        except (OSError, ValidationError, TemplateRenderError) as exc:
+        except (OSError, ValidationError, TemplateRenderError, GenerationError) as exc:
+            # A failed render must not leave a half-written project on disk.
+            try:
+                self.filesystem.remove(target)
+            except OSError:
+                pass
+            if isinstance(exc, GenerationError):
+                raise
             raise GenerationError(str(exc)) from exc
 
         return GenerationResult(target_dir=target, files_created=files, steps=steps)

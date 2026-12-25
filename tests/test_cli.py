@@ -166,6 +166,27 @@ def test_custom_fullstack_templates_dir(tmp_path: Path) -> None:
     assert (tmp_path / "custom-full" / "frontend" / "web.txt").read_text() == "custom-full"
 
 
+def test_failed_generation_leaves_no_partial_directory(tmp_path: Path) -> None:
+    from tests.conftest import write_template
+
+    custom = tmp_path / "custom"
+    directory = write_template(custom, "broken-tpl")
+    (directory / "main.txt").write_text("{{ unknown_variable }}")
+
+    result = runner.invoke(
+        app,
+        [
+            "--templates-dir", str(custom),
+            "--template", "broken-tpl",
+            "--name", "broken-app",
+            "--destination", str(tmp_path),
+        ],
+    )
+    assert result.exit_code == 1
+    assert "unknown_variable" in result.stdout
+    assert not (tmp_path / "broken-app").exists()
+
+
 def test_package_templates_are_found() -> None:
     templates_dir = get_templates_dir()
     assert (templates_dir / "backend" / "express-mvc" / "template.yaml").is_file()
