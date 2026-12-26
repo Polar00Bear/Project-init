@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -21,8 +22,10 @@ def test_version() -> None:
 def test_help() -> None:
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
-    assert "--template" in result.stdout
-    assert "--list" in result.stdout
+    # Rich splits "--option" across ANSI styles when CI forces colors.
+    output = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
+    assert "--template" in output
+    assert "--list" in output
 
 
 def test_list_shows_bundled_templates() -> None:
