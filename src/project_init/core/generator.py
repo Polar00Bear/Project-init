@@ -245,9 +245,9 @@ class Generator:
     ) -> None:
         targets = [(config.template, target)]
         if config.template.is_fullstack:
+            components = [self.registry.get(name) for name in config.template.components]
             targets = [
-                (self.registry.get(name), target / self.registry.get(name).category)
-                for name in config.template.components
+                (component, target / component.category) for component in components
             ]
         for template, directory in targets:
             for command in template.install_commands:
