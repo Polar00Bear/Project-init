@@ -41,7 +41,7 @@ METADATA_FILE = "template.yaml"
 
 DEFAULT_README = """# {name}
 
-Project generated with [Project-Init](https://github.com/project-init/project-init).
+Project generated with [Project-Init](https://github.com/Polar00Bear/Project-init).
 
 ## Development
 

@@ -40,8 +40,8 @@ dev = [
 project-init = "project_init.cli.app:app"
 
 [project.urls]
-Homepage = "https://github.com/project-init/project-init"
-Documentation = "https://github.com/project-init/project-init/blob/main/README.md"
+Homepage = "https://github.com/Polar00Bear/Project-init"
+Documentation = "https://github.com/Polar00Bear/Project-init/blob/main/README.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]
