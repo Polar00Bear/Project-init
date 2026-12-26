@@ -187,6 +187,24 @@ def test_failed_generation_leaves_no_partial_directory(tmp_path: Path) -> None:
     assert not (tmp_path / "broken-app").exists()
 
 
+def test_express_no_tests_keeps_valid_test_script(tmp_path: Path) -> None:
+    import json
+
+    result = runner.invoke(
+        app,
+        [
+            "--template", "express-mvc",
+            "--name", "api-no-tests",
+            "--destination", str(tmp_path),
+            "--no-tests",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    package = json.loads((tmp_path / "api-no-tests" / "package.json").read_text())
+    assert "tests" not in package["scripts"]["test"]
+    assert not (tmp_path / "api-no-tests" / "tests").exists()
+
+
 def test_package_templates_are_found() -> None:
     templates_dir = get_templates_dir()
     assert (templates_dir / "backend" / "express-mvc" / "template.yaml").is_file()
