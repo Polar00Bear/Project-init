@@ -1,4 +1,10 @@
-# Audit technique — Project-Init V1 (read-only, aucun fichier du repo modifié)
+# Audit technique — Project-Init V1 (rapport historique)
+
+> **Note (décembre 2026)** : ce rapport est un instantané du 19/08/2026, conservé
+> pour mémoire. Les 4 bugs corrigés depuis (#1 `--templates-dir` fullstack,
+> #2 nettoyage en cas d'échec, #3 validation des métadonnées, #4 script `npm test`
+> sans dossier `tests/`) ont été résolus et couverts par des tests de
+> non-régression. La liste de code mort ci-dessous reste d'actualité (voir P3).
 
 Date : 19/08/2026 · Environnement : Linux, Python 3.14.7 (unique interpréteur disponible)
 Périmètre : `/data/hs/Documents/HS-Project/Gen-app` — 11 modules Python (~1100 lignes), 7 templates, 105 tests.
