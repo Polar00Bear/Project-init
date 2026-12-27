@@ -7,7 +7,7 @@
 > non-régression. La liste de code mort ci-dessous reste d'actualité (voir P3).
 
 Date : 19/08/2026 · Environnement : Linux, Python 3.14.7 (unique interpréteur disponible)
-Périmètre : `/data/hs/Documents/HS-Project/Gen-app` — 11 modules Python (~1100 lignes), 7 templates, 105 tests.
+Périmètre : dépôt local du projet — 11 modules Python (~1100 lignes), 7 templates, 105 tests.
 
 ---
 
