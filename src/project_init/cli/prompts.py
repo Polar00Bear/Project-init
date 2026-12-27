@@ -1,7 +1,7 @@
 """Interactive question helpers (questionary based).
 
-These functions are pure "ask" helpers: they never validate or decide, they
-simply translate user input into model values. Validation happens upstream.
+These functions translate user input into model values, re-prompting on invalid
+input using the shared validators.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from pathlib import Path
 import questionary
 
 from project_init.models.stack import Template
-from project_init.utils.validation import PROJECT_NAME_RE, ValidationError
+from project_init.utils.validation import ValidationError, validate_project_name
 
 
 def select_template(templates: list[Template], message: str = "What do you want to create?") -> Template:
@@ -41,12 +41,7 @@ def ask_project_name(default: str = "") -> str:
             raise KeyboardInterrupt
         raw = raw.strip()
         try:
-            if not PROJECT_NAME_RE.fullmatch(raw):
-                raise ValidationError(
-                    "Use only lowercase letters, digits, dashes and underscores, "
-                    "starting with a letter."
-                )
-            return raw
+            return validate_project_name(raw)
         except ValidationError as exc:
             questionary.print(f"  ✖ {exc}", style="bold red")
 
