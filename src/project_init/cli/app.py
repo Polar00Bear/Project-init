@@ -248,7 +248,11 @@ def main(
                         "Use --list to see available templates."
                     )
                     raise typer.Exit(code=1)
-            config = run_interactive(registry, default_destination=destination)
+            config = run_interactive(
+                registry,
+                default_destination=destination,
+                default_category=project_type,
+            )
 
         _generate(config, registry, force=force, verbose=verbose)
     except KeyboardInterrupt:

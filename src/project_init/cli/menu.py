@@ -30,12 +30,16 @@ CATEGORY_LABELS = {
 console = Console()
 
 
-def run_interactive(registry: Registry, default_destination: Path | None = None) -> ProjectConfig:
+def run_interactive(
+    registry: Registry,
+    default_destination: Path | None = None,
+    default_category: str | None = None,
+) -> ProjectConfig:
     """Run the interactive wizard and return the resulting configuration.
 
     Raises :class:`KeyboardInterrupt` when the user aborts.
     """
-    category = _select_category(registry)
+    category = default_category or _select_category(registry)
     templates = registry.list(category)
     template = select_template(templates)
 
