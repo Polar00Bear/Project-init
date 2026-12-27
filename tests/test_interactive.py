@@ -1,3 +1,5 @@
+"""Tests for the interactive wizard (questionary mocked)."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,12 +10,31 @@ import questionary
 from typer.testing import CliRunner
 
 from project_init.cli.app import app
+from project_init.cli.prompts import ask_project_name
 
 runner = CliRunner()
 
 
 def _answer(value: object) -> SimpleNamespace:
     return SimpleNamespace(ask=lambda: value)
+
+
+class TestAskProjectName:
+    @pytest.mark.parametrize("invalid", ["x", "a" * 65, "tmp", "Bad Name!"])
+    def test_reprompts_until_valid(
+        self, monkeypatch: pytest.MonkeyPatch, invalid: str
+    ) -> None:
+        answers = iter([invalid, "valid-app"])
+        monkeypatch.setattr(
+            questionary, "text", lambda *args, **kwargs: _answer(next(answers))
+        )
+        errors: list[str] = []
+        monkeypatch.setattr(
+            questionary, "print", lambda message, **kwargs: errors.append(message)
+        )
+
+        assert ask_project_name() == "valid-app"
+        assert len(errors) == 1
 
 
 class TestInteractiveTypeFlag:
