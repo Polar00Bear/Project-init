@@ -28,10 +28,14 @@ deployable at all times.
 - Fullstack component lookup happens once during dependency installation.
 - Direct dependencies now carry upper bounds (`typer<1.0`, `rich<16.0`,
   `questionary<3.0`, `PyYAML<7.0`) and minimum versions are tested in CI.
+- Removed unused helpers and constants across services, models, and the
+  template engine, and unified the duplicated `CATEGORY_LABELS` mapping.
+- GitHub Actions now use Node 24-based major versions (`checkout@v7`,
+  `setup-python@v7`, `setup-node@v7`, `setup-java@v6`, `upload-artifact@v7`).
 
 ### Tests
 - Added regression tests for the fixes above and mocked-questionary coverage
-  for the interactive wizard (121 tests total).
+  for the interactive wizard (117 tests total).
 - Added a CI job running the suite against the minimum supported dependency
   versions.
 

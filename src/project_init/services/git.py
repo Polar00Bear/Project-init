@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from project_init.services.command_runner import CommandRunner, MissingToolError
+from project_init.services.command_runner import CommandRunner
 
 
 class GitService:
@@ -12,14 +12,6 @@ class GitService:
 
     def __init__(self, runner: CommandRunner) -> None:
         self.runner = runner
-
-    def available(self) -> bool:
-        """True when ``git`` is installed on the system."""
-        try:
-            self.runner.require("git")
-            return True
-        except MissingToolError:
-            return False
 
     def init(self, project_dir: Path) -> None:
         """Initialize a git repository in ``project_dir``.

@@ -26,20 +26,3 @@ class GenerationOptions:
     tests: bool = True
     docker: bool = False
     install_deps: bool = False
-
-    def as_dict(self) -> dict[str, bool]:
-        """Return the options as a plain mapping (used for summaries)."""
-        return {
-            "git": self.git,
-            "env_file": self.env_file,
-            "readme": self.readme,
-            "tests": self.tests,
-            "docker": self.docker,
-            "install_deps": self.install_deps,
-        }
-
-    def merge(self, **overrides: bool) -> None:
-        """Apply only the explicitly provided overrides in place."""
-        for key, value in overrides.items():
-            if hasattr(self, key):
-                setattr(self, key, bool(value))

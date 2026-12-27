@@ -60,8 +60,3 @@ class Template:
     def is_fullstack(self) -> bool:
         """True when the template is a composition of sub-templates."""
         return self.category == "fullstack"
-
-    @property
-    def needs_component_lookup(self) -> bool:
-        """True when the generator must resolve ``components`` against the registry."""
-        return bool(self.components)

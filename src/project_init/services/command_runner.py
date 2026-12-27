@@ -12,6 +12,7 @@ Never use ``shell=True``: it enables command injection. User-supplied values
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from collections.abc import Sequence
@@ -35,7 +36,6 @@ class CommandResult:
     exit_code: int
     stdout: str
     stderr: str
-    duration_ms: int = 0
 
     @property
     def ok(self) -> bool:
@@ -84,8 +84,6 @@ class CommandRunner:
 
         environment = None
         if self.env:
-            import os
-
             environment = {**os.environ, **self.env}
 
         try:
@@ -119,17 +117,3 @@ class CommandRunner:
                 f"Command failed ({result.exit_code}): {' '.join(argv)}\n\n{details}"
             )
         return result
-
-    def run_async(self, command: Sequence[str], *, cwd: Path | None = None) -> None:
-        """Run a command in the background (no capture, no check).
-
-        Used for long-lived processes (dev servers). It is the caller's
-        responsibility to kill the process.
-        """
-        if self.verbose:
-            print(f"$ {' '.join(str(c) for c in command)}")
-        subprocess.Popen(
-            [str(c) for c in command],
-            cwd=str(cwd) if cwd else None,
-            start_new_session=True,
-        )

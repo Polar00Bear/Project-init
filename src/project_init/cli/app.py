@@ -20,7 +20,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from project_init import __version__
-from project_init.cli.menu import run_interactive
+from project_init.cli.menu import CATEGORY_LABELS, run_interactive
 from project_init.core.generator import GenerationError, Generator
 from project_init.core.registry import Registry, RegistryError, TemplateNotFoundError
 from project_init.models.options import GenerationOptions
@@ -42,13 +42,6 @@ BANNER = r"""
 │       Project Structure Generator            │
 ╰──────────────────────────────────────────────╯
 """
-
-CATEGORY_LABELS = {
-    "backend": "Backend",
-    "frontend": "Frontend",
-    "fullstack": "Fullstack",
-}
-
 
 def _print_banner() -> None:
     console.print(BANNER, style="bold cyan")

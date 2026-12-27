@@ -48,19 +48,6 @@ Project generated with [Project-Init](https://github.com/Polar00Bear/Project-ini
 See the template documentation and the generated source tree for details.
 """
 
-DEFAULT_GITIGNORE = """# Project-Init default ignore rules
-__pycache__/
-*.py[cod]
-node_modules/
-dist/
-build/
-.venv/
-venv/
-.env
-*.log
-"""
-
-
 class GenerationError(Exception):
     """Raised when project generation cannot complete."""
 
@@ -90,7 +77,6 @@ class Generator:
         self.runner = runner or CommandRunner(verbose=verbose)
         self.filesystem = filesystem or Filesystem()
         self.git = git or GitService(self.runner)
-        self.verbose = verbose
 
     # -- entry point -------------------------------------------------------
 

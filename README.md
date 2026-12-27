@@ -263,7 +263,7 @@ pytest
 
 The suite covers the CLI (including the interactive wizard), registry,
 template engine, generator, filesystem, validation and command runner
-(121 tests), using only `tmp_path` fixtures.
+(117 tests), using only `tmp_path` fixtures.
 
 ### Linting
 
