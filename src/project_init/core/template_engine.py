@@ -33,9 +33,6 @@ class TemplateContextError(TemplateRenderError):
 class TemplateEngine:
     """Render a whole template directory into a destination directory."""
 
-    #: Variable names a template may rely on.
-    BUILTIN_VARIABLES = ("project_name", "description", "author", "package_name")
-
     def __init__(self, variables: dict[str, str], no_render: Iterable[str] = ()) -> None:
         self.variables = dict(variables)
         self.no_render = set(no_render)
