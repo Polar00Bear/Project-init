@@ -91,11 +91,12 @@ All wizard steps are available as flags:
 | Flag | Meaning |
 | ---- | ------- |
 | `--template, -t` | Template name (requires `--name`) |
+| `--type` | Filter templates by category in interactive mode |
 | `--name, -n` | Project name |
 | `--destination, -d` | Destination directory (default: current directory) |
 | `--author` | Author name (`{{ author }}` variable) |
 | `--git / --no-git` | Initialize a Git repository |
-| `--env / --no-env` | Create a `.env` from the template's `.env.example` |
+| `--env / --no-env` | Create `.env` from each `.env.example` (including fullstack components) |
 | `--tests / --no-tests` | Include (or strip) tests |
 | `--docker / --no-docker` | Add Docker support |
 | `--install / --no-install` | Install dependencies after generation |
@@ -260,8 +261,9 @@ pip install -e ".[dev]"
 pytest
 ```
 
-The suite covers the registry, template engine, generator, filesystem,
-validation and command runner (93 tests), using only `tmp_path` fixtures.
+The suite covers the CLI (including the interactive wizard), registry,
+template engine, generator, filesystem, validation and command runner
+(121 tests), using only `tmp_path` fixtures.
 
 ### Linting
 
