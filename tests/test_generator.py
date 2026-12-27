@@ -184,6 +184,32 @@ class TestFullstack:
         assert (result.target_dir / "frontend").is_dir()
         assert not (result.target_dir / "backend" / "template.yaml").exists()
 
+    def test_env_file_applies_to_fullstack_components(self, tmp_path: Path) -> None:
+        api = write_template(tmp_path, "api", env_file=".env.example")
+        (api / ".env.example").write_text("API={{ project_name }}\n")
+        web = write_template(tmp_path, "web", category="frontend", env_file=".env.example")
+        (web / ".env.example").write_text("WEB={{ project_name }}\n")
+        stack = write_template(
+            tmp_path,
+            "stack",
+            category="fullstack",
+            components=["api", "web"],
+            env_file=".env.example",
+        )
+        (stack / ".env.example").write_text("ROOT={{ project_name }}\n")
+
+        config = ProjectConfig(
+            name="full-app",
+            template=Registry(tmp_path).get("stack"),
+            destination=dest_dir(tmp_path),
+            options=GenerationOptions(env_file=True),
+        )
+        result = generator(tmp_path).generate(config)
+
+        assert "ROOT=full-app" in (result.target_dir / ".env").read_text()
+        assert "API=full-app" in (result.target_dir / "backend" / ".env").read_text()
+        assert "WEB=full-app" in (result.target_dir / "frontend" / ".env").read_text()
+
     def test_fullstack_without_components_rejected(self, tmp_path: Path) -> None:
         write_template(tmp_path, "stack", category="fullstack")
         config = ProjectConfig(

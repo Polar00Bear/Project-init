@@ -198,15 +198,25 @@ class Generator:
                 self.filesystem.remove(candidate)
 
     def _apply_env_file(self, config: ProjectConfig, target: Path, steps: list[str]) -> None:
-        source = self._source_of(config.template) / config.template.env_file
-        if source.is_file():
-            rendered = TemplateEngine(config.context()).render_text(
-                source.read_text(encoding="utf-8")
-            )
-            self.filesystem.write_text(target / ".env", rendered)
-            steps.append("Environment file (.env)")
-        else:
-            steps.append("Environment file: none available")
+        engine = TemplateEngine(config.context())
+        applied = False
+        for template, destination in self._env_targets(config, target):
+            source = self._source_of(template) / template.env_file
+            if source.is_file():
+                rendered = engine.render_text(source.read_text(encoding="utf-8"))
+                self.filesystem.write_text(destination / ".env", rendered)
+                applied = True
+        steps.append("Environment file (.env)" if applied else "Environment file: none available")
+
+    def _env_targets(
+        self, config: ProjectConfig, target: Path
+    ) -> list[tuple[Template, Path]]:
+        targets: list[tuple[Template, Path]] = [(config.template, target)]
+        if config.template.is_fullstack:
+            for component_name in config.template.components:
+                component = self.registry.get(component_name)
+                targets.append((component, target / component.category))
+        return targets
 
     def _apply_readme(self, config: ProjectConfig, target: Path, steps: list[str]) -> None:
         readme = target / "README.md"
